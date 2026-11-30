@@ -47,13 +47,20 @@ You can use the discount code while placing an order using the Create Order API.
 
 ### Test discount qualification criteria
 
-Partner Sandbox supports additional [qualification criteria](../../../docs/flex-discounts/apis.md#evaluate-qualification-criteria), including general discovery, customer-context discovery, and on-demand promotions. No new request parameter is required.
+Partner Sandbox supports additional [qualification criteria](../../../docs/flex-discounts/apis.md#evaluate-qualification-criteria) for general discovery, customer-context discovery, and on-demand promotions. No new request parameter is required.
 
 The Sandbox UI displays the same promotion-wide fields and grouped `requirementSets` as the API and includes a filter for error promotions.
 
-Inspect a discount's returned criteria and compare them with the test customer's VIPMP subscriptions and three-year-commitment benefits. Use the documented [renewal, commitment, and upgrade  examples](../../../docs/flex-discounts/apis.md#example-renewal-retention-response) to guide integration checks. Discovery does not guarantee that an order will qualify; continue testing order-time success and failure behavior.
+![Qualification-criteria](./flex-qc-1.png)
+![Qualification-criteria](./flex-qc-2.png)
 
-Returning additional qualification criteria does not introduce new `2141` reason codes or change Sandbox order qualification behavior.
+- Detailed qualification criteria are available for every flexible discount.
+- A separate tab displays flexible discounts that will fail regardless of the qualification criteria.
+- Failed flexible discounts do not appear in the standard available flexible discounts tab.
+
+Review the qualification criteria returned for a discount and compare them with the test customer's VIPMP subscriptions and three-year commitment benefits. Use the documented [renewal, commitment, and upgrade examples](../../../docs/flex-discounts/apis.md#example-renewal-retention-response) to guide your integration testing. Discovery does not guarantee that an order will qualify, so continue testing both successful and unsuccessful order-time qualification scenarios.
+
+The additional qualification criteria do not introduce new `2141` reason codes or change Sandbox order qualification behavior.
 
 ### Edit reusable flexible discounts
 

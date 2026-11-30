@@ -20,7 +20,15 @@ Auto‑renewal process outcomes:
 
 ## Renewals when the country currency changes
 
-After a country transitions to a new currency, eligible subscriptions renew in the new currency at the next anniversary renewal. Active 3YC and HGO commitments remain in the previous currency until the commitment ends. See [Local currency support](../manage-pricing/index.md#local-currency-support) for cutover and commitment rules.
+After a country transitions to a new currency, eligible subscriptions renew in the new currency at the next anniversary renewal. For eligible subscriptions transitioning from USD to CAD in Canada or MXN in Mexico, currency selection follows these rules:
+
+| Timing | Condition | Behavior |
+|---|---|---|
+| Before cutover | Renewal occurs before cutover | The existing active subscription's currency is used. |
+| After cutover | `currencyCode` is explicitly set to `USD` | The request is rejected. |
+| After cutover | `currencyCode` is omitted | The currency defaults to CAD for Canada or MXN for Mexico. |
+
+Active 3YC and HGO commitments remain in the previous currency until the commitment ends. See [Local currency support](../manage-pricing/index.md#local-currency-support) for cutover and commitment rules.
 
 If subscriptions in both the previous and new currencies exist for the same deployment and SKU, the remaining eligible quantities are consolidated into a single renewal order in the new currency at anniversary renewal. If a new-currency subscription does not exist, the renewal creates one using the remaining renewal quantity from the previous-currency subscription. Auto-renewal for the previous-currency subscription is disabled, but the subscription remains active until it expires. Scheduled subscriptions transition with the active subscription.
 
