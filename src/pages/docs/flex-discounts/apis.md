@@ -353,7 +353,7 @@ Evaluate CUSTOMER_STATUSES within the relevant product scope. A customer can be 
 | --- | --- |
 | `NEW` | No prior subscriptions exist in the relevant product scope. A successful response with `totalCount: 0` and `items: []` indicates that no subscriptions were returned for the customer. |
 | `EXISTING` | At least one active subscription exists in the relevant product scope. The subscription API represents an active subscription with `status: "1000"`. |
-| `FORMER` | Previous subscriptions exist in the relevant scope, but none is active. |
+| `FORMER` | Previous subscriptions exist in the relevant scope, but none is active. For an expired subscription, the [Get subscription](../subscription-management/get-details-for-customers.md) returns 1004 as the subscription status. |
 
 **Status-derivation limitation:**
 
