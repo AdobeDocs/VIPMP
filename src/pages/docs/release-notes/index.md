@@ -11,6 +11,8 @@
 
 Local currency support introduces country-specific price lists through the existing [Fetch Price List](../manage-pricing/index.md) API. The pricing and currency rules for each country take effect on its cutover date. The cutover date is the date on which the country-specific price list becomes available and takes effect.
 
+**Sandbox availability:** Sandbox has been updated to support the local currency API changes, enabling partners to test their integrations. This update does not include any Sandbox UI changes.
+
 **Important:** Local currency support will be rolled out in phases. The first phase introduces country-specific pricing in USD. The second phase introduces CAD for Canada and MXN for Mexico. Follow official Adobe communications for updates on the second-phase release.
 
 | Country | Currency after cutover | What changes |
