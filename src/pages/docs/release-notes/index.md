@@ -26,8 +26,11 @@ Local currency support introduces country-specific price lists through the exist
 - Country-specific prices can differ from regional prices for the same offer, currency, and price list month. Each offer's `firstOrderDate` for each order indicates when the country-specific price takes effect for orders.
 - New orders use the applicable country-specific price list and currency, subject to commitment exceptions. Existing subscriptions transition to the new currency at anniversary renewal, while active 3YC and HGO commitments retain the existing currency until the commitment ends.
 - Subscriptions in both the old and new currencies can remain active for the same SKU. At renewal, eligible quantities from the old-currency subscription are consolidated into the new-currency subscription, excluding quantities that were renewed early. Partners can disable auto-renewal for the old-currency subscription to prevent consolidation.
+- Old-currency subscriptions that transition to the new currency change to `migrated` status (`1004`).
 - Existing flexible discount codes are carried over during consolidation.
 - API requests to create orders or previews using the old currency are rejected after the currency change, subject to commitment exceptions.
+- Switch Plan orders are accepted in the new currency.
+- For end-of-term upgrades in the case of scheduled subscriptions, the new currency applies if the country’s cutover date is before the anniversary date, or if the partner explicitly specifies the new currency. Otherwise, the currency from the active subscription is retained.
 - Eligible early renewals in the new currency cannot reference an old-currency subscription.
 
 **Why it matters**
@@ -43,6 +46,23 @@ Partners can quote country-specific prices and manage currency transitions witho
 | Review renewal quantities | Use [Preview Renewal](../order-management/order-scenarios.md#preview-renewal-orders) and review the [combined renewal rules](../renewals/auto-renewals.md#renewals-when-the-country-currency-changes). |
 | Update order handling | Handle HTTP 422 currency rejections and the [exception for early renewals in the new currency](../renewals/manual-renewals.md#early-renewal-after-a-currency-change). |
 | Preserve pricing exceptions | Retain commitment price locks, early renewals placed before cutover, and the original order's pricing and currency for returns and switch reverts. |
+
+**Updated topics**
+
+| Topic | Changes made |
+|---|---|
+| [Access Price Lists](../manage-pricing/index.md#local-currency-support) | Added country-specific price requests, cutover rules, currency transitions, commitment exceptions, and old-currency order rejections. |
+| [Create order](../order-management/create-order.md#orders-after-a-country-currency-change) | Documented new-currency orders and seat additions, separate subscriptions, and commitment exceptions. |
+| [Order creation scenarios](../order-management/order-scenarios.md#preview-renewal-orders) | Updated renewal previews for consolidated quantities, early-renewal subscription ID handling, and HTTP 422 currency rejections. |
+| [Manage subscriptions](../subscription-management/index.md#subscriptions-during-a-country-currency-change) | Added old- and new-currency subscription tracking, currency selection rules, and anniversary renewal consolidation. |
+| [Get details of a customer's subscriptions](../subscription-management/get-details-for-customers.md) | Added guidance to retain separate subscription IDs and currencies, including deployment context for global customers. |
+| [Update subscription](../subscription-management/update-subscription.md#renewal-quantities-during-a-currency-change) | Explained how renewal quantities from both subscriptions contribute to consolidation without double-counting early renewals. |
+| [Manage auto-renewals using APIs](../renewals/auto-renewals.md#renewals-when-the-country-currency-changes) | Added currency selection, combined renewal quantity calculations, auto-renewal preference handling, and carried-over discounts. |
+| [Manage manual renewals using APIs](../renewals/manual-renewals.md#early-renewal-after-a-currency-change) | Documented early renewal in the new currency without the old subscription ID, currency rejections, and commitment exceptions. |
+| [Manage Three-Year Commits](../customer-account/three-year-commit.md#country-specific-prices-and-currency-changes) | Clarified price locks before and after cutover, retention of the original currency, and early transition requirements. |
+| [Manage deployments](../deployment-management/index.md) | Clarified deployment-specific cutover rules and consolidation only for subscriptions with the same deployment and SKU. |
+| [Mid-term upgrades](../mid-term/index.md#pricing-when-the-country-currency-changes) | Added destination-currency pricing for eligible Switch Plans and original-order pricing and currency for returns and reverts. |
+| [Resources and fields](../references/resources.md) | Added CAD and MXN to Price List currencies and documented the subscription's read-only `currencyCode` field. |
 
 For more information, see [Local currency support](../manage-pricing/index.md#local-currency-support).
 
@@ -729,6 +749,28 @@ Read more about [Mid-term upgrades](../mid-term/index.md).
 
 ## Sandbox changes
 
+### November 27, 2026
+
+#### Local currency support
+
+**Sandbox availability:** Sandbox has been updated to support the local currency API changes, enabling partners to test their integrations. This update does not include any Sandbox UI changes.
+
+For more information, see [Local currency support](../manage-pricing/index.md#local-currency-support).
+
+### November 23, 2026
+
+#### Testing Propensity Signals in sandbox
+
+A set of 13 predefined test seeds is configured in the Sandbox so you can exercise every combination of rating level and empty-array behavior during integration testing. Each seed returns a fixed response.
+
+For more information, see [Testing Propensity Signals in sandbox](../../sandbox/sandbox-portal/recommendations/index.md#testing-propensity-signals-in-sandbox).
+
+#### Data exports
+
+Data exports enable partners to retrieve data across their resellers as downloadable CSV reports. Currently, the churn propensity dataset is the only available report type.
+
+For more information, see the [Data exports overview](../data-exports/index.md), [Manage data exports using APIs](../data-exports/apis.md), [Error codes for data exports](../data-exports/error-codes.md), and [Test data exports in Sandbox](../../sandbox/sandbox-portal/data-exports/index.md).
+
 ### August 25, 2026
 
 #### Sandbox health check API and portal status banners
@@ -755,12 +797,36 @@ Partners can confirm Sandbox availability before running batch integration tests
 
 For more information, see [Monitor Sandbox health](../../sandbox/sandbox-portal/monitor-sandbox-health/index.md), [Health check API](../../sandbox/sandbox-portal/monitor-sandbox-health/health-check.md), and [Banners](../../sandbox/sandbox-portal/monitor-sandbox-health/banner.md).
 
+### August 13, 2026
+
+#### Partial quantity returns for VIP Marketplace orders
+
+The Order details also display the remaining quantity available for return. For more information, see [Cancel an order in Sandbox](../../sandbox/sandbox-portal/order-management/cancel-order.md).
+
 ### July 27, 2026
 
 Support for closed discounts in the Sandbox portal:
 
 - The **Portal Resources > View Available Flex Discounts** page now includes two new tabs, **Closed Discount Templates** and **Closed Discounts (Customer-Specific)**. Distributors can view available closed discount templates by market segment and create, search for, or delete customer-specific closed discount codes for testing purposes.
 - For more information, see [Create, view, and manage closed discounts](../../sandbox/sandbox-portal/flex-discounts/index.md#create-view-and-manage-closed-discounts).
+
+### April 09, 2026
+
+#### Support for automatic discount continuity across renewals
+
+The **Portal Resources > View Available Flex Discounts** page in the Sandbox UI lists the available flexible discounts. The **Edit Reusable Flex Discounts** tab allows you to change a discount's end date and test reusable flexible discounts. For more information, see [Edit reusable flexible discounts](../../sandbox/sandbox-portal/flex-discounts/index.md#edit-reusable-flexible-discounts).
+
+### March 30, 2026
+
+#### Early Renewals – Subscription renewal ahead of anniversary date
+
+- The Customer records in the Sandbox UI displays early renewal details of subscriptions. For more information, see: [View customer details in Sandbox](../../sandbox/sandbox-portal/customer-management/get-customer-details.md).
+
+### March 23, 2026
+
+#### Pricing and invoicing data available in Get Order APIs
+
+- The Order and Customer records in the Sandbox UI display pricing information. For more information, see: [View order details in Sandbox](../../sandbox/sandbox-portal/order-management/view-order-details.md) and [View customer details in Sandbox](../../sandbox/sandbox-portal/customer-management/get-customer-details.md).
 
 ### January 08, 2026
 
