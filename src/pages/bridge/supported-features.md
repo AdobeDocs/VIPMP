@@ -67,7 +67,7 @@ The following table describes the available features and where to access them in
 | View a customer's overall churn propensity.                                                                                           | **Resellers** > reseller > customer > **Customer Propensity** tab > **Propensity signals**                 |
 | Review product-level churn propensity, the last update date, and contributing factors such as year-over-year seat-unit growth, product engagement rate, and contract tenure in years. | Customer > **Customer Propensity** tab                         |
 | View a recommended action to guide customer engagement and retention.                                                                  | Customer > **Customer Propensity** tab > **Recommended action**                                           |
-| Request a churn propensity report and download the completed CSV file.                                                                      | - **Resellers** > **Download Reports** /<br /\> - **Reports** option on the top right > completed **Churn Propensity** report > **Download** |
+| Request a churn propensity report and download the completed CSV file.                                                                      | - **Resellers** > **Download Reports** \<br /\> - **Reports** option on the top right > completed **Churn Propensity** report > **Download** |
 
 The customer view provides an overall churn-risk assessment and product-level propensity signals. The information tooltip explains that the displayed factors are among the top contributors to churn propensity, not an exhaustive list. Use these insights to guide customer conversations and determine appropriate retention actions.
 
