@@ -16,7 +16,7 @@ Partners can leverage the `Fetch Price List` API to retrieve up-to-date pricing 
 
 - **Country-specific pricing support**
 
-  Partners can retrieve country-specific price lists for accurate quoting. Depending on the `country`, the price list uses USD or a local currency. See [Local currency support](#local-currency-support) for pricing, subscription, and renewal behavior.
+  Partners can retrieve country-specific price lists for accurate quoting in USD or a supported local currency. See [Local currency support](#local-currency-support) for pricing, subscription, and renewal behavior.
 
 ## Fetch Price List API
 
@@ -88,7 +88,7 @@ You can use the query parameters such as `limit` and `offset` in the request URL
 
 ### Request body
 
-A sample request is as follows:
+The following example shows a sample request. Replace `<CC>` with the customer's two-letter country code and `<CUR>` with the supported three-letter currency code for the applicable price list.
 
 ```json
 {
@@ -134,10 +134,10 @@ A sample request is as follows:
 
 | **Field**                        | **Required** | **Type**           | **Description** |
 |----------------------------------|--------------|--------------------|-----------------|
-| `region` | Yes | String (Enum) | Specifies the region or country for which the Price List should be returned. The value must be supported for the Partner. \<br /\>- Supported regional codes: `AP`, `WE`, `LA`, `EE`, `PA`, `NA`. \<br /\> - Supported country codes: `JP`, `CN`, `MX`, `KR`, `TR`, `BR`, `IN`, `CA`. See [Local currency support](#local-currency-support) for country-specific pricing and currencies. |
+| `region` | Yes | String (Enum) | Specifies the region or country for which to retrieve the price list. See [Supported regions, countries, and currencies](#supported-regions-countries-and-currencies) for supported codes. For 3YC commitments accepted before the country-specific USD pricing effective date, use the region code until the commitment ends. For customers committed on or after cutover and customers without a 3YC commitment, use the customer's supported two-letter country code. See [Local currency support](#local-currency-support). |
 | `marketSegment`                  | Yes          | String (Enum)      | Specifies the market segment. Must be one of the supported segments, such as: \<br /\> - COM \<br /\> - EDU \<br /\> - GOV. |
 | `priceListType`                   | No           | String (Enum)      | Indicates the price list type. Possible values: \<br /\> - STANDARD \<br /\> - 3YC \<br /\> - STD-LGA (Standard Price List for Large Government Agencies)|
-| `currency`                       | Yes          | String (Enum)      | Specifies the currency. Must be one of the supported currencies for the Partner and applicable price list. \<br /\>Possible Values: AUD, CAD, EUR, GBP, JPY, MXN, USD. |
+| `currency` | Yes | String (Enum) | Specifies the three-letter currency code supported for the partner and applicable price list. See [Supported regions, countries, and currencies](#supported-regions-countries-and-currencies) for supported codes. For 3YC commitments accepted before the country-specific USD pricing effective date, use the region currency until the commitment ends. Otherwise, use `USD` for country-specific USD pricing or the supported local currency after activation, subject to the existing commitment exceptions. |
 | `priceListMonth`                | Yes          | String             | Specifies the month you want the Price List for, in `YYYYMM` format. Example: `202410`. |
 | `filters`                        | No           | Object             | Filters to narrow down the Price List. All filters use AND logic. For example, if `offerId` and `productFamily` filters are included in the request, then the API response will include results that match `offerId` AND `productFamily` |
 | `filters → offerId`             | No           | String             | Returns only offers matching the specified `offerId`. |
@@ -146,6 +146,20 @@ A sample request is as follows:
 | `filters → lastOrderDate`       | No           | Date               | Returns only those offers whose last order date is on or after the specified date. |
 | `filters → discountCode`        | No           | String             | Returns only offers matching the specified discount code. |
 | `includeOfferAttributes`        | No           | List  | List of additional offer attributes to include in the response. Unknown attributes will result in an error. Read more about how to [define offer data to be displayed in the response](#define-offer-data-to-be-displayed-in-the-response). |
+
+### Supported regions, countries, and currencies
+
+The Fetch Price List API supports the following region, country, and currency codes. Availability depends on the partner contract and requested price list.
+
+| Category | Supported values |
+|---|---|
+| Regional codes (`region`) | `AP`, `WE`, `LA`, `EE`, `PA`, `NA` |
+| Country codes (`region`) | Japan (`JP`), China (`CN`), Mexico (`MX`), South Korea (`KR`), Türkiye (`TR`), Brazil (`BR`), India (`IN`), Canada (`CA`) |
+| Currency codes (`currency`) | `AUD`, `CAD`, `EUR`, `GBP`, `JPY`, `MXN`, `USD` |
+
+These are supported parameter values, not a list of countries affected by a pricing or currency change. Not every listed currency is available for every region or country. Requests must use a region or country code and currency combination supported for the partner and applicable price list month. An unsupported combination returns HTTP 400 / code `1161`; a price list that is unavailable for the requested code, currency, or month returns HTTP 404 / code `1162`.
+
+Adobe's partner notifications specify the applicable effective date and supported currency when pricing or currency changes apply. See [Local currency support](#local-currency-support) for ordering, commitment, and renewal behavior.
 
 ### Filter
 
@@ -298,24 +312,24 @@ The following table lists the error codes that are specific to the Fetch Price L
 
 For the complete set of error codes, see [Status codes and error handling](../references/error-handling.md).
 
+For HTTP 404 / code `1162`, check the requested region or country code, currency, and price list month. For HTTP 400 / code `1161`, verify that the code and currency pairing is supported for the partner. Include `X-Correlation-Id` when contacting Adobe partner support.
+
 ## Local currency support
 
-Local currency support provides country-specific prices and, where applicable, a change in subscription currency. A country's cutover is the date on which its country-specific pricing and applicable currency take effect.
+Local currency support enables partners to retrieve country-specific prices and place eligible VIP Marketplace orders in supported currencies. It includes two capabilities:
 
-| Country | Currency after cutover | What changes |
-|---|---|---|
-| South Korea (`KR`), Türkiye (`TR`), Brazil (`BR`), India (`IN`) | USD | Country-specific prices replace regional USD prices. The currency does not change. |
-| Canada (`CA`) | CAD | Country-specific CAD prices apply, with subscriptions moving from USD to CAD as described below. |
-| Mexico (`MX`) | MXN | Country-specific MXN prices apply, with subscriptions moving from USD to MXN as described below. |
+- **Country-specific USD pricing:** Country-specific USD price lists replace regional USD pricing for eligible orders, while the transaction currency remains USD.
+- **Local-currency ordering:** After local-currency activation, eligible orders use the supported local currency. Existing USD subscriptions transition at eligible anniversary renewals, subject to commitment protections and the customer's auto-renewal settings.
+
+
 
 **Important:** 
 
-- Local currency support will be rolled out in phases. The first phase, planned for November 2026, introduces country-specific pricing in USD. The second phase, planned for December 2026, introduces CAD for Canada and MXN for Mexico.
-- The December 1, 2026 cutover date applies to South Korea, Türkiye, Brazil, and India only; it is not a CAD or MXN cutover date. Use the applicable country's cutover when planning orders and renewals.
+Country-specific USD pricing and local-currency ordering can have different effective dates. Adobe's partner notifications specify the applicable cutover date and supported currency for each country.
 
 ### Request country-specific prices
 
-Use `POST /v3/pricelist` to retrieve country-specific prices. Use `USD` for `KR`, `TR`, `BR`, and `IN`, `CAD` for `CA`, and `MXN` for `MX`. See [Request parameters](#request-parameters) for supported request fields and region and country codes.
+For customers with 3YC commitments accepted on or after the country-specific USD pricing effective date and customers without a 3YC commitment, use `POST /v3/pricelist` with the customer's country code in the existing `region` field and the applicable country currency in `currency`. Use `currency: "USD"` for country-specific USD pricing, or `currency: "<CUR>"` for the supported local currency after activation, subject to commitment protections. The transition to country-specific USD pricing does not change offer IDs, authentication requirements, request headers, or pagination behavior. See [Request parameters](#request-parameters).
 
 Country-specific prices can differ from regional prices for the same offer, currency, and price list month. After cutover, use country-specific pricing, subject to existing 3YC partner price locks.
 
@@ -334,7 +348,9 @@ Each offer's `firstOrderDate` indicates when its country-specific price applies.
 }
 ```
 
-To retrieve regional pricing, including historical pricing for a 3YC commitment accepted before cutover, specify the applicable regional code in `region`, such as `NA` for North America.
+For 3YC commitments accepted before country-specific USD pricing takes effect, continue using the region code and currency to retrieve committed regional prices until the commitment ends. The API cannot resolve these prices using a country code. Because HTTP 200 may return regional prices instead of country-specific prices, validate the requested code and response data.
+
+Before cutover, update stored price lists and open quotes, configure currency selection, and test country-specific requests, commitment pricing, and regional-code handling.
 
 ### Quote and place orders at cutover
 
@@ -350,27 +366,33 @@ For order requests, send the applicable `currencyCode` on each line item as desc
 
 ### Track subscriptions when the currency changes
 
-Subscriptions are uniquely identified by SKU and currency. For Canada and Mexico, subscriptions transition from USD to the applicable local currency, CAD and MXN, as follows:
+When an eligible customer transitions from USD to a supported local currency:
 
-- New orders after cutover create subscriptions in CAD or MXN.
-- At the next eligible anniversary renewal, the subscription renews in the new currency. If a subscription in that currency does not exist, a new one is created.
-- Auto-renewal is disabled for the old-currency subscription, which remains active until it expires.
-- Active 3YC and High Growth Offer, or HGO, commitments remain in the old currency until the commitment ends.
+- New orders placed after local-currency activation create separate subscriptions in the supported local currency, each with a new subscription ID. Existing USD subscriptions retain their original currency.
+- Existing USD subscriptions remain active until their anniversary date. Local-currency activation does not automatically cancel them.
+- When auto-renewal is enabled, Adobe automatically renews eligible seats in the supported local currency at the next anniversary. If a local-currency subscription does not exist, Adobe creates one with a new subscription ID. Partners do not need to submit a renewal order.
+- If a local-currency subscription is created at renewal, it inherits the auto-renewal setting of the USD subscription.
+- If a local-currency subscription already exists, for example from a `NEW` order or an early renewal, its auto-renewal setting determines whether renewal happens. A USD subscription with auto-renewal disabled is not merged into it.
+- If auto-renewal is disabled, the subscription does not renew automatically. To renew it, place a `RENEWAL` order for the USD subscription on or before the anniversary date, or within the 14-day late-renewal window. The order is priced in the country's local currency. After it completes, the seats move to a local-currency subscription and the USD subscription is marked `MIGRATED`.
+- For customers without a 3YC commitment, partners can continue to enable or disable auto-renewal and update renewal quantities on USD subscriptions after cutover. When auto-renewal runs, eligible USD subscriptions migrate to subscriptions in the supported local currency.
+- Protected 3YC and High Growth Offer (HGO) commitments remain in USD until the commitment ends.
 - Scheduled subscriptions migrate with the active subscription.
 
 During the transition, two active subscriptions can exist for the same SKU. When tracking these subscriptions:
 
-- Retain both subscription IDs and their currencyCode values.
+- Retain both subscription IDs and their `currencyCode` values.
 - Do not treat the new subscription as a duplicate.
 - Do not overwrite the history of the old subscription.
 
-Currency changes also apply to global customers. Renewal consolidation applies only to subscriptions with the same deployment and SKU, not to all subscriptions for that SKU across countries. Continue to use `deploymentId` for deployment-specific orders. See[Manage deployments](../deployment-management/index.md).
+Currency changes also apply to global customers. Renewal consolidation applies only to subscriptions with the same deployment and SKU, not to all subscriptions for that SKU across deployments. Continue to use `deploymentId` for deployment-specific orders. See [Manage deployments](../deployment-management/index.md).
 
 Use [Get details of a customer's subscriptions](../subscription-management/get-details-for-customers.md) to track the separate records and [Manage auto-renewals](../renewals/auto-renewals.md#renewals-when-the-country-currency-changes) to calculate the combined renewal quantity.
 
-At the anniversary date, subscriptions for the same deployment and SKU are consolidated into one renewal order in the new currency. Preview Renewal shows the combined renewal quantity. The renewal quantity is calculated as follows:
+Before the anniversary date, retain the existing `renewalQuantity` or use [Update Subscription](../subscription-management/update-subscription.md) to adjust it to the customer's intended renewal quantity. With auto-renew enabled, the eligible target renews in the local currency. Review the renewal quantities of both subscriptions to ensure that the same seats are not counted twice.
 
-- For each subscription, use renewalQuantity as the target quantity. If renewalQuantity is null, use currentQuantity.
+At an eligible anniversary renewal, subscriptions for the same deployment and SKU are consolidated into one renewal order in the new currency. A USD subscription with auto-renewal disabled is excluded from automatic consolidation. [Preview Renewal](../order-management/order-scenarios.md#preview-renewal-orders) shows the combined renewal quantity. The renewal quantity is calculated as follows:
+
+- For each subscription, use `renewalQuantity` as the target quantity, including when its value is `0`. Use `currentQuantity` only when `renewalQuantity` is null.
 - Subtract any quantity already early renewed from each subscription's target quantity.
 - Add the remaining quantities from the old-currency and new-currency subscriptions to determine the final renewal quantity.
 - If part of a subscription has been renewed early, the early-renewed quantity remains in the existing subscription until the next commitment. At the anniversary date, the remaining quantity is migrated to the new-currency subscription.
@@ -390,14 +412,14 @@ When the subscriptions are consolidated:
 
 ### Handle old-currency order rejections
 
-After a country changes currency, new orders, order previews, manual renewals, early renewals, and seat additions in the old currency are rejected with `CURRENCY_NOT_ACTIVE_FOR_COUNTRY` (HTTP 422), subject to the commitment exceptions.
+After a country changes currency, new orders, order previews, early renewals, and seat additions in the old currency are rejected with `CURRENCY_NOT_ACTIVE_FOR_COUNTRY` (HTTP 422), subject to the commitment exceptions. A manual `RENEWAL` order for a USD subscription with auto-renewal disabled uses the country's local-currency pricing and migrates the seats as described above.
 
 For eligible customers:
 
 - Place a new order in the new currency instead of adding licenses to the old-currency subscription.
-- Do not attempt to migrate an old subscription by changing the currency in a request that still references that subscription.
-- For early renewals, specify the new currency without the old `subscriptionId`.
-- Do not reference the old USD subscription, even if the request specifies `CAD` or `MXN`.
+- For new orders, seat additions, and early renewals, do not attempt to migrate an old subscription by changing the currency in a request that still references that subscription. Manual `RENEWAL` orders follow the USD subscription renewal flow described above.
+- Eligible customers can renew early starting 30 days before the anniversary date. Specify the supported local currency without referencing the old USD `subscriptionId`.
+- For early renewals, do not reference the old USD subscription, even if the request specifies `currencyCode: "<CUR>"`.
 - The new-currency subscription runs until the next anniversary date.
 
 See [Early renewal after a currency change](../renewals/manual-renewals.md#early-renewal-after-a-currency-change) for the request rules.

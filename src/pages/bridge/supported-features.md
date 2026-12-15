@@ -54,6 +54,37 @@ This video covers topics such as finding resellers and customers, viewing custom
 | Look up a customer's purchase history                                                  | **Resellers** > reseller > customer > **Purchase History** tab                                |
 | Purchase a recommended product, or add a recommended product to an upcoming renewal    | Customer page > **Personalized recommendations** section > **Buy**, or **Add to renewal**     |
 
+### Churn propensity
+
+Churn propensity helps identify customers at risk of not renewing their subscriptions and prioritize retention efforts. Bridge provides churn-risk summaries across all resellers and for individual resellers, along with customer-level propensity signals, recommended actions, and downloadable reports.
+
+The following table describes the available features and where to access them in Bridge.
+
+| Feature                                                                                                                              | UI path                                                                                                  |
+|----------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------|
+| View the number of customers at high risk of churn across all resellers, grouped by renewal period: within 30 days, 31–60 days, or after 60 days. | **Resellers** > **Customers across all resellers** summary                                                 |
+| View the same churn-risk summary for an individual reseller.                                                                         | **Resellers** > select a reseller > **Customers for this reseller** summary                               |
+| View a customer's overall churn propensity.                                                                                           | **Resellers** > reseller > customer > **Customer Propensity** tab > **Propensity signals**                 |
+| Review product-level churn propensity, the last update date, and contributing factors such as year-over-year seat-unit growth, product engagement rate, and contract tenure in years. | Customer > **Customer Propensity** tab                         |
+| View a recommended action to guide customer engagement and retention.                                                                  | Customer > **Customer Propensity** tab > **Recommended action**                                           |
+| Request a churn propensity report and download the completed CSV file.                                                                      | - **Resellers** > **Download Reports** \<br /\> - **Reports** option on the top right > completed **Churn Propensity** report > **Download** |
+
+The customer view provides an overall churn-risk assessment and product-level propensity signals. The information tooltip explains that the displayed factors are among the top contributors to churn propensity, not an exhaustive list. Use these insights to guide customer conversations and determine appropriate retention actions.
+
+The recommended action encourages early engagement to understand renewal needs, address potential concerns, and identify opportunities to improve retention.
+
+You can track report generation progress in **Reports** and download the CSV file when it is ready. The report includes reseller and customer names and IDs, Creative Cloud and Document Cloud churn assessments and reason codes, the anniversary date, and the probability refresh date.
+
+For details about propensity types, risk signals, and APIs, see [Propensity Intelligence](../docs/recommendations/index.md#propensity-intelligence).
+
+**Watch video on churn propensity**
+
+Watch the video to learn how to review churn-risk summaries, interpret customer propensity signals, explore recommended actions, and download churn propensity reports.
+
+<Embed slots="video" />
+
+[Bridge - Churn Propensity](../assets/bridge-churn-propensity.mp4)
+
 ### Discounts and programs
 
 | Feature                                                                | UI path                                                                                                                                                                              |
@@ -66,7 +97,7 @@ This video covers topics such as finding resellers and customers, viewing custom
 
 | Feature                                                                                                | UI path                                                                                        |
 |-----------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------|
-| Browse and access products from pricelists, filtered by market segment, category, type, and currency      | **Catalog** from the left navigation menu                                                         |
+| Browse and access products from pricelists, filtered by market segment, category, type, currency, and country/region (if country specific pricelist is available)      | **Catalog** from the left navigation menu                                                         |
 | Add a product to the cart                                                                                 | **Catalog** > select product > **Buy**                                                            |
 | Start a new order for an existing customer                                                                | Cart > **Add customer details** > find existing customer by reseller and customer name or ID      |
 | Place an order                                                                                             | Checkout > **Review details** > **Place Order**                                                   |
