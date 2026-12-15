@@ -5,21 +5,56 @@
 
 **Important:** This section lists only features that are currently available in production. For planned enhancements and upcoming changes, see [Upcoming releases](./upcoming-releases.md).
 
+## The Bridge and AI Kit now support churn propensity
+
+### December 14, 2026
+
+Partners can now use The Bridge and AI kit to identify customers at risk of not renewing their subscriptions and prioritize retention efforts.
+
+**What's included**
+
+- **The Bridge:** Provides churn-risk summaries across all resellers and for individual resellers, customer-level and product-level propensity signals, contributing factors, and recommended retention actions. Partners can also request churn propensity reports and download the completed CSV files.
+- **AI Kit:** The AI Kit for Churn Propensity helps partners use AI-assisted development to integrate Adobe’s churn propensity APIs, with GIF, MP4, and PDF walkthroughs as visual references illustrating how to identify at-risk customers, explore churn insights, and download reports.
+
+For more information:
+
+- **AI Kit:** [GIF](https://github.com/adobe/adobe-commerce-partnerships-ai-kit/blob/main/feature-specs/churn-propensity/reference-files/visuals/Churn-Propensity-Walkthrough.gif), [MP4](https://github.com/adobe/adobe-commerce-partnerships-ai-kit/blob/main/feature-specs/churn-propensity/reference-files/visuals/Churn-Propensity-Walkthrough.mp4), [PDF](https://github.com/adobe/adobe-commerce-partnerships-ai-kit/blob/main/feature-specs/churn-propensity/reference-files/visuals/Churn-Propensity-Walkthrough%20%281%29.pdf).
+- Bridge: [Churn propensity](../../bridge/supported-features.md#churn-propensity), including a video walkthrough.
+- APIs: [Propensity Intelligence](../recommendations/index.md#propensity-intelligence).
+
+## Marketplace Assistant (Beta) now supports flexible discounts
+
+### December 10, 2026
+
+Partners can now use Marketplace Assistant to discover flexible discount codes, check customer eligibility, and retrieve discounted pricing for new purchases, seat additions, and plan changes.
+
+**What's included**
+
+- **Discovery:** Find discount codes using criteria such as country, customer segment, discount type, validity, and discount name.
+- **Eligibility and pricing:** Check customer eligibility for a specific order type, review eligible discount codes and estimated savings, and preview switch orders with a discount code.
+- **Source information:** Review the resolved customer, order type, offer ID, and applied discovery filters to verify the response.
+
+**Important:** Customer lookup requires a valid customer ID. Lookup by company name is not supported. Discount data availability varies by country, and some plan-change and upsell eligibility checks may be incomplete. Marketplace Assistant responses are AI-generated. Verify responses against official Adobe program guides and APIs before taking action.
+
+For more information, see [Flexible discounts in Marketplace Assistant](../../bridge/marketplace-assistant/supported-features.md#flexible-discounts), including example prompts and limitations.
+
+## The Bridge now supports local currency price lists
+
+### December 4, 2026
+
+Partners can now browse products in The Bridge catalog using country/region and currency filters when a country-specific price list is available. These filters complement the existing market segment, category, and type filters.
+
+For more information, see [Product catalog and ordering](../../bridge/supported-features.md#product-catalog-and-ordering) and [Local currency support](../manage-pricing/index.md#local-currency-support) for country-specific pricing and currency transition rules.
+
 ## Local currency support
 
 ### November 27, 2026
 
-Local currency support introduces country-specific price lists through the existing [Fetch Price List](../manage-pricing/index.md) API. The pricing and currency rules for each country take effect on its cutover date. The cutover date is the date on which the country-specific price list becomes available and takes effect.
+Local currency support enables partners to retrieve country-specific prices using the existing [Fetch Price List](../manage-pricing/index.md) API and place eligible VIP Marketplace orders in supported local currencies. For more information, see [Local currency support](../manage-pricing/index.md#local-currency-support).
 
 **Sandbox availability:** Sandbox has been updated to support the local currency API changes, enabling partners to test their integrations. This update does not include any Sandbox UI changes.
 
-**Important:** Local currency support will be rolled out in phases. The first phase introduces country-specific pricing in USD. The second phase introduces CAD for Canada and MXN for Mexico. Follow official Adobe communications for updates on the second-phase release.
-
-| Country | Currency after cutover | What changes |
-|---|---|---|
-| South Korea (`KR`), Türkiye (`TR`), Brazil (`BR`), India (`IN`) | USD | Country-specific prices replace regional USD prices. The currency does not change. |
-| Canada (`CA`) | CAD | Country-specific CAD prices apply, with subscriptions moving from USD to CAD. |
-| Mexico (`MX`) | MXN | Country-specific MXN prices apply, with subscriptions moving from USD to MXN. |
+**Availability:** Country-specific USD pricing and local-currency ordering may have different effective dates. Adobe's partner notifications specify the applicable cutover dates and supported currencies.
 
 **What changed?**
 
@@ -64,7 +99,16 @@ Partners can quote country-specific prices and manage currency transitions witho
 | [Mid-term upgrades](../mid-term/index.md#pricing-when-the-country-currency-changes) | Added destination-currency pricing for eligible Switch Plans and original-order pricing and currency for returns and reverts. |
 | [Resources and fields](../references/resources.md) | Added CAD and MXN to Price List currencies and documented the subscription's read-only `currencyCode` field. |
 
-For more information, see [Local currency support](../manage-pricing/index.md#local-currency-support).
+## AI Kit now includes local currency walkthroughs
+
+### November 26, 2026
+
+AI Kit now includes visual walkthroughs for local currency support and country-specific price lists. Partners can use the GIF, MP4, and PDF resources to review the user experience before implementation.
+
+For more information:
+
+- AI Kit: [GIF](https://github.com/adobe/adobe-commerce-partnerships-ai-kit/blob/main/feature-specs/local-currency-country-specific-pricelist/reference-files/visuals/Local-Currency-Walkthrough.gif), [MP4](https://github.com/adobe/adobe-commerce-partnerships-ai-kit/blob/main/feature-specs/local-currency-country-specific-pricelist/reference-files/visuals/Local-Currency-Walkthrough.mp4), [PDF](https://github.com/adobe/adobe-commerce-partnerships-ai-kit/blob/main/feature-specs/local-currency-country-specific-pricelist/reference-files/visuals/Local-Currency-Walkthrough.pdf).
+- Documentation: [Available AI Kit features](../../ai-kit/available-features.md) and [Local currency support](../manage-pricing/index.md#local-currency-support).
 
 ## Churn propensity is now surfaced in the Recommendations API
 

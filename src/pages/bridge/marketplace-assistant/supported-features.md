@@ -1,6 +1,6 @@
 # Supported features
 
-Marketplace Assistant currently supports four capability areas: customer data,  price lists, renewals, and VIP Marketplace product knowledge. Responses are generated using live data from Commerce Partner APIs or content from Adobe documentation and knowledge bases. Each response identifies its source so you can verify the information.
+Marketplace Assistant currently supports five capability areas: customer data, price lists, flexible discounts, renewals, and VIP Marketplace product knowledge. Responses are generated using live data from Commerce Partner APIs or content from Adobe documentation and knowledge bases. Each response identifies its source so you can verify the information.
 
 Marketplace Assistant capabilities continue to expand. See [Upcoming capabilities](#upcoming-capabilities) for planned additions.
 
@@ -64,6 +64,51 @@ Ask about pricing, SKU discovery, and discount eligibility, including Three-Year
 - Determining whether a specific product contributes to volume discount or 3YC quantity totals is not yet supported.
 - Historical pricing inquiries, such as previous pricing or price changes over time, are not supported. Contact Adobe Partner Support for pricing history or dispute resolution.
 
+## Flexible discounts
+
+Discover available flexible discount codes, check discount eligibility for specific customers and order types, and retrieve discounted pricing for new purchases, seat additions, and plan changes.
+
+### Discovery
+
+Use Marketplace Assistant to find flexible discount codes based on customer segment, country, discount type, validity, and other criteria.
+
+- "What flexible discount codes are available for commercial customers in `{country}`?"
+- "Show flexible discount codes offering at least `{percent}`% off for commercial customers in `{country}`."
+- "Show reusable flexible discount codes offering at least `{amount}` USD off."
+- "Are there any open discount codes with a discount name similar to `{discountName}` that apply to commercial customers in `{country}`?"
+- "List flexible discount codes offering a fixed price of `{amount}` USD or less for commercial customers in `{country}`."
+- "Show STANDARD flexible discount codes offering at least `{percent}`% off for commercial customers in `{country}`."
+- "List flexible discount codes for commercial customers in `{country}` with a validity end date on or after `{date}`."
+- "Show details of the flexible discount code `{discountCode}` for commercial customers in `{country}`."
+
+### Eligibility and discount pricing
+
+Use Marketplace Assistant to check customer eligibility for flexible discounts and retrieve discounted pricing for purchases, seat additions, and subscription changes.
+
+- "Check whether customer `{customerId}` is eligible to use discount code `{promoCode}` to add `{quantity}` seats of `{product}`."
+- "My customer wants to purchase `{quantity}` new seats of `{product}`. What is the discounted pricing?"
+- "My customer has `{product}`. Are they eligible for the `{product}` upsell discount?"
+- "Preview the switch order for customer `{customerId}` to upgrade subscription `{subscriptionId}` to `{targetProduct}` using discount code `{promoCode}`."
+- "My customer wants to purchase `{quantity}` new seats of `{product}` using discount code `{promoCode}`. What is the discounted pricing?"
+
+### What to expect
+
+Marketplace Assistant provides the following information based on the request:
+
+- **Discovery:** Groups matching flexible discounts by discount type, such as percentage off, fixed amount off, or fixed price. Responses also report the number of discounts fetched, matched, and displayed, along with the applied filters, including country, segment, discount type, validity, and discount name.
+- **Eligibility and pricing:** Identifies the resolved customer, order type, and offer ID. Supported order types include initial purchase, add seats, and change plan. Responses also list eligible discount codes with their estimated savings.
+- **Clarifications:** Requests additional information when a product, discount code, or customer reference is ambiguous.
+
+### Limitations
+
+The following limitations apply when discovering flexible discounts or checking eligibility and pricing:
+
+- Customer lookup requires a valid customer ID. Lookup by company name is not supported.
+- Flexible discount data availability varies by country. Some countries may return no results even when discounts are available in other markets.
+- Eligibility checks for plan changes (`CHANGE_PLAN`) and product-mix switches may not provide a complete explanation when subscription-level renewal data is unavailable. Use the switch preview result to determine the definitive qualification reason.
+- Upsell eligibility checks that require comparing the requested offer against the customer's current subscription may not fully validate the required source offer.
+- Some discount details, such as validity windows and distribution channels, depend on catalog metadata and may be unavailable for certain codes.
+
 ## Renewals
 
 Ask about upcoming renewals, auto-renewal status, and why a renewal did not complete.
@@ -93,7 +138,7 @@ The quality and depth of these responses depend on the underlying documentation.
 
 ## Upcoming capabilities
 
-Adobe adds new capabilities to Marketplace Assistant on an ongoing basis, typically every few weeks. Planned capabilities include support for flexible discounts and early renewals. This page is updated as new capabilities become available.
+Adobe adds new capabilities to Marketplace Assistant on an ongoing basis, typically every few weeks. Planned capabilities include support for early renewals. This page is updated as new capabilities become available.
 
 ## Related
 

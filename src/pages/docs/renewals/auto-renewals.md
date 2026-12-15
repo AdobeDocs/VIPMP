@@ -20,13 +20,15 @@ Auto‑renewal process outcomes:
 
 ## Renewals when the country currency changes
 
-After a country transitions to a new currency, eligible subscriptions renew in the new currency at the next anniversary renewal. For eligible subscriptions transitioning from USD to CAD in Canada or MXN in Mexico, currency selection follows these rules:
+After a country transitions to a new currency, eligible subscriptions renew in the new currency at the next anniversary renewal. For example, for eligible anniversary renewals transitioning from USD to CAD in Canada or MXN in Mexico, currency selection follows these rules:
 
 | Timing | Condition | Behavior |
 |---|---|---|
 | Before cutover | Renewal occurs before cutover | The existing active subscription's currency is used. |
 | After cutover | `currencyCode` is explicitly set to `USD` | The request is rejected. |
 | After cutover | `currencyCode` is omitted | The currency defaults to CAD for Canada or MXN for Mexico. |
+
+For end-of-term upgrades using scheduled subscriptions, the new currency applies if the country's cutover date is before the anniversary date (AD), or if the partner explicitly specifies the new currency. Otherwise, the currency from the active subscription is retained. These scheduled-upgrade rules are subject to the existing 3YC and HGO commitment exceptions.
 
 Active 3YC and HGO commitments remain in the previous currency until the commitment ends. See [Local currency support](../manage-pricing/index.md#local-currency-support) for cutover and commitment rules.
 

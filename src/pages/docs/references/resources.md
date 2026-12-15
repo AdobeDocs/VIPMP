@@ -247,7 +247,7 @@ Please see the Validations/Regular Expressions section for any regular expressio
 |offerId | String | The base discount level offer id. \<br /\> **Note:** This attribute is included for developers to identify the offer and NOT the discount level. Partners need to use “Get customer Account” and “Get Order history” APIs to see discount level information.| |
 |autoRenewal | `AutoRenewal` object| Resource to manage auto-renewal flag and quantity| |
 |creationDate (read only)| String (datetime)| Date and time of subscription creation in UTC| |
-|status (read only)| String | Current status code of the subscription | 4 characters|
+|status (read only)| String | Current status code of the subscription. Old-currency subscriptions that transition to the new currency change to `migrated` status (`1004`). Retain the old-currency subscription records for subscription history. | 4 characters|
 |links (read only)| `Links` resource | Deep links to get subscription details| |
 
 ### autoRenewal
