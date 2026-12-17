@@ -47,14 +47,14 @@ You can use the discount code while placing an order using the Create Order API.
 
 ### Test discount qualification criteria
 
-Partner Sandbox supports additional [qualification criteria](../../../docs/flex-discounts/apis.md#evaluate-qualification-criteria) for general discovery, customer-context discovery, and on-demand promotions. No new request parameter is required.
+Subject to rollout, partner Sandbox supports optional [qualification criteria](../../../docs/flex-discounts/apis.md#evaluate-qualification-criteria) for general discovery, customer-context discovery, and on-demand promotions. No new request parameter is required. Before enablement, the existing `baseOfferIds`-only qualification response remains possible.
 
 The Sandbox UI displays the same promotion-wide fields and grouped `requirementSets` as the API and includes a filter for error promotions.
 
 ![Qualification-criteria](./flex-qc-1.png)
 ![Qualification-criteria](./flex-qc-2.png)
 
-- Detailed qualification criteria are available for every flexible discount.
+- Returned qualification fields vary by discount and availability. Not every discount has complete criteria, and the response has no completeness flag.
 - A separate tab displays flexible discounts that will fail regardless of the qualification criteria.
 - Failed flexible discounts do not appear in the standard available flexible discounts tab.
 

@@ -303,7 +303,7 @@ On failure, the response includes the appropriate HTTP status code based on the 
 
 ### Evaluate qualification criteria
 
-The following fields in the `qualification` object are available for `GET /v3/flex-discounts`, `GET /v3/customers/{customer-id}/flex-discounts`, and on-demand discounts in the Flexible Discounts flow. They also apply to the partner Sandbox.
+The following optional fields enrich the `qualification` object for `GET /v3/flex-discounts`, `GET /v3/customers/{customer-id}/flex-discounts`, and on-demand discounts in the Flexible Discounts flow. They also apply to the partner Sandbox.
 
 **Discovery does not guarantee eligibility**
 
@@ -316,9 +316,9 @@ Adobe evaluates all applicable qualification rules when the order is submitted.
 | `baseOfferIds` | Array of strings | Existing field identifying the applicable offers. For upgrades, these are the target offers. |
 | `retainContractQuantityAtRenewal` | Boolean | Optional. When `true`, the renewal quantity must be at least the total `currentQuantity` across the customer's subscriptions. |
 | `orderTypes` | Array of strings | Applicable order types: `NEW`, `RENEWAL`, or `SWITCH`. Seat additions use `NEW`. |
-| `requirementSetsMatch` | String | Indicates how the returned requirement sets are evaluated. Omitted when no requirement sets are returned. |
+| `requirementSetsMatch` | String | `ANY`: at least one returned requirement set must match. Omitted when no requirement sets are returned. |
 | `requirementSets` | Array of objects | Optional alternative groups of conditions. When no requirement sets are returned, both `requirementSets` and `requirementSetsMatch` are omitted. |
-| `requirementSets[].conditionsMatch` | String | Specifies how conditions within the requirement set are evaluated. |
+| `requirementSets[].conditionsMatch` | String | `ALL`: all conditions within that requirement set must match. |
 | `requirementSets[].conditions` | Array of objects | Conditions to check within the set. |
 
 Check all applicable discount-wide fields and match at least one requirement set. All conditions within that set must match, while only one of multiple values in a condition must match. Do not combine conditions across requirement sets.
@@ -338,9 +338,10 @@ These condition types are returned only when applicable and available.
 | `NOT_OWNED_OFFER_IDS` | `["subscription"]` | `offerIds`: array of strings | The customer must not own the applicable listed offer. This does not require the customer to be new. |
 | `RENEWAL_WINDOW` | `["customer"]` | `value`: Boolean | Whether the renewal-window criterion is required, as configured for the discount. |
 | `ENROLLEE_STATUSES` | `["customer"]` | `benefitType`: `THREE_YEAR_COMMIT`; `values`: `NEW`, `EXISTING`, or `NOT_ENROLLED` | Qualifying three-year-commitment enrollee status. This is separate from customer product status. |
+| `COMMITMENT_PERIODS` | `["customer"]` | `benefitType`: `THREE_YEAR_COMMIT`; `values`: `FIRST_YEAR`, `CURRENT_YEAR`, or `WHOLE_TERM` | Qualifying periods of a three-year commitment. These values describe the discount's scope, not mutually exclusive customer statuses. |
 | `MINIMUM_QUANTITIES` | `["customer"]` | `benefitType`: `THREE_YEAR_COMMIT`; `offerType`: `LICENSE` or `CONSUMABLES`; `quantity`: integer | Minimum three-year-commitment quantity for the specified offer type. |
 | `MINIMUM_UPGRADE_PERCENTAGE` | `["order", "subscription"]` | `motionType`: `UPGRADE`; `offerType`: `LICENSE` or `CONSUMABLES`; `value`: integer percentage, 1-100 | Minimum upgraded quantity as a percentage of the current source subscription quantity. Used with `SWITCH` orders. |
-| `RETENTION_RATE` | `["order", "subscription"]` | `offerType`: `LICENSE` or `CONSUMABLES`; `value`: integer percentage, 1-100 | Minimum renewal quantity for the current subscription. The unit can be PERCENTAGE, CONSUMABLE, QUANTITY, or CREDITS. |
+| `RETENTION_RATE` | `["order", "subscription"]` | `offerType`: `LICENSE` or `CONSUMABLES`; `value`: numeric retention threshold; `unit`: `PERCENTAGE`, `CONSUMABLE`, `QUANTITY`, or `CREDITS` | Retention requirement expressed by `value` and the required `unit`. With `PERCENTAGE`, the value is the minimum renewal quantity as a percentage of current quantity. |
 | `PARTNER_USAGE_CAP` | `["partner"]` | `max`: integer | Maximum permitted uses of the discount, when configured. |
 
 #### Reconcile criteria with customer data
@@ -355,17 +356,32 @@ Evaluate CUSTOMER_STATUSES within the relevant product scope. A customer can be 
 | `EXISTING` | At least one active subscription exists in the relevant product scope. The subscription API represents an active subscription with `status: "1000"`. |
 | `FORMER` | Previous subscriptions exist in the relevant scope, but none is active. For an expired subscription, the [Get subscription](../subscription-management/get-details-for-customers.md) returns 1004 as the subscription status. |
 
-**Status-derivation limitation:**
+**Status-derivation limitation**
 
-The qualification criteria do not define the `FORMER` status. If status cannot be determined, rely on Adobe's qualification at order submission.
+The qualification criteria do not define the `FORMER` status. If the customer's status cannot be determined, rely on Adobe's qualification validation at order submission.
 
-For three-year commitment conditions, use [Get Customer Account](../customer-account/get-customer-account.md) to evaluate the `THREE_YEAR_COMMIT` benefit. Compare the minimum quantities for the same `offerType` and derive enrollee status from the commitment and request data. The API does not return `enrolleeStatus`.
+### Determining 3YC eligibility and commitment periods
 
-`NOT_ENROLLED` indicates no applicable commitment, `NEW` the first commitment term, and `EXISTING` a recommitment.** These classifications do not replace other discount checks. See [3YC eligibility](index.md#3-year-commitment-3yc-eligibility).
+Use the [Get Customer Account](../customer-account/get-customer-account.md) API, `GET /v3/customers/{customer-id}`, to retrieve the customer's three-year commitment (3YC) information. Locate the `benefits` entry with `type: THREE_YEAR_COMMIT` and evaluate the following conditions:
+
+- **`MINIMUM_QUANTITIES`:** Compare against `commitment.minimumQuantities` for the corresponding `offerType`.
+- **`COMMITMENT_PERIODS`:** Evaluate the applicable commitment term using:
+  - `commitment` for the current term.
+  - `commitmentRequest` or `recommitmentRequest` for a requested or future term.
+
+Use the relevant term's `status`, `startDate`, and `endDate`, along with the customer anniversary date and intended order date, to determine the applicable commitment period.
+
+| Period value | Customer-data reconciliation |
+| --- | --- |
+| `FIRST_YEAR` | Determine whether the intended order falls within the first year of the relevant commitment term. |
+| `CURRENT_YEAR` | Identify the commitment year applicable to the intended order. This value represents a commitment period, not an enrollee status. |
+| `WHOLE_TERM` | Determine whether the intended order falls within the applicable commitment term using its start and end dates. |
+
+For more information, see [3YC eligibility](index.md#3-year-commitment-3yc-eligibility).
 
 ### Example: renewal retention response
 
-This `200 OK` response shows a renewal discount for an existing customer who owns the listed offer and retains the current contract quantity.
+This `200 OK` response shows a renewal discount for an existing customer who owns the listed offer and meets a 90% quantity-retention threshold.
 
 Request: `GET <ENV>/v3/flex-discounts?market-segment=COM&country=US&limit=20&offset=0`
 
@@ -417,9 +433,9 @@ Request: `GET <ENV>/v3/flex-discounts?market-segment=COM&country=US&limit=20&off
 
 ### Example: three-year commitment
 
-This example requires a new or renewal order for a new or existing three-year-commitment enrollee with at least 100 licenses.
+This example requires a new or renewal order for a new or existing three-year-commitment enrollee with a minimum commitment of at least 100 licenses, within the current commitment year.
 
-**How to interpret the following example:** Offer 65304470CA01A12 is eligible for either a NEW or RENEWAL order. The offer has one requirement set, and both conditions in the set must be met. The customer must be enrolled in THREE_YEAR_COMMIT with either NEW or EXISTING enrollee status and have a minimum commitment of 100 LICENSE units. The enrollee-status values are alternatives, so only one must match. For example, a minimum commitment of 99 licenses does not satisfy the requirement set, even if the enrollee status matches. Enrollee status refers to the customer's status in the three-year commitment, not whether the customer is new to VIP Marketplace.
+**How to interpret the following example:** Offer 65304470CA01A12 is eligible for either a NEW or RENEWAL order. The offer has one requirement set, and all three conditions in the set must be met: NEW or EXISTING enrollee status in THREE_YEAR_COMMIT, a minimum commitment of at least 100 LICENSE units, and the CURRENT_YEAR commitment-period scope. The enrollee-status values are alternatives, so only one must match. For example, a minimum commitment of 99 licenses does not satisfy the requirement set, even if the enrollee status and period match. Enrollee status refers to the customer's status in the three-year commitment, not whether the customer is new to VIP Marketplace. Reconcile the period with customer data as described above; meeting the returned conditions does not bypass order-time validation.
 
 ```json
 {
@@ -433,7 +449,7 @@ This example requires a new or renewal order for a new or existing three-year-co
       "category": "STANDARD",
       "code": "3YC_GROWTH",
       "name": "3YC Growth Offer",
-      "description": "10% off for new and existing 3YC customers with a minimum commitment of 100 licenses.",
+      "description": "10% off for new and existing 3YC customers with a minimum commitment of 100 licenses in the current commitment year.",
       "startDate": "2026-02-01T08:00:00Z",
       "endDate": "2026-10-29T06:59:00Z",
       "status": "ACTIVE",
@@ -446,7 +462,8 @@ This example requires a new or renewal order for a new or existing three-year-co
             "conditionsMatch": "ALL",
             "conditions": [
               { "entities": ["customer"], "benefitType": "THREE_YEAR_COMMIT", "type": "ENROLLEE_STATUSES", "values": ["NEW", "EXISTING"] },
-              { "entities": ["customer"], "benefitType": "THREE_YEAR_COMMIT", "type": "MINIMUM_QUANTITIES", "offerType": "LICENSE", "quantity": 100 }
+              { "entities": ["customer"], "benefitType": "THREE_YEAR_COMMIT", "type": "MINIMUM_QUANTITIES", "offerType": "LICENSE", "quantity": 100 },
+              { "entities": ["customer"], "benefitType": "THREE_YEAR_COMMIT", "type": "COMMITMENT_PERIODS", "values": ["CURRENT_YEAR"] }
             ]
           }
         ]
@@ -527,7 +544,7 @@ For 50 current source licenses, at least 50 licenses must be upgraded.
 
 Handle missing or unknown qualification fields and conditions without treating them as proof of eligibility.
 
-A successful response may contain incomplete qualification criteria without indicating that the criteria are incomplete. If the required data is unavailable and no cached offer is available, the request returns `503 Service Unavailable`.
+A successful response may contain only a subset of applicable qualification criteria. There is no completeness flag. If the required data is unavailable and no cached offer is available, the request returns `503 Service Unavailable`. This enrichment does not introduce new qualification-failure reason codes for error `2141`; existing order qualification-error handling remains applicable.
 
 ## Get flexible discounts of a customer
 
