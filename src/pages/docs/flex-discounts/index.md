@@ -91,11 +91,11 @@ Flexible discounts are available to all VIP Marketplace customers, regardless of
 
 ### Evaluate discount qualification criteria
 
-The Flexible Discounts API provides additional qualification fields and grouped conditions for general discovery, customer-context discovery, on-demand discounts, and the partner Sandbox. Use these criteria to identify applicable offers and order types, then verify that all conditions in at least one requirement set are met. Conditions can include customer status, product ownership, renewal requirements, three-year commitment, upgrade percentages, retention rates, and discount usage caps.
+The Flexible Discounts API provides optional qualification fields and grouped conditions for general discovery, customer-context discovery, on-demand discounts, and the partner Sandbox. Before enablement, a `baseOfferIds`-only response remains possible. No new request parameter is required. Use these criteria to identify applicable offers and order types, then verify all applicable discount-wide fields and all conditions within at least one requirement set. Conditions can include customer status, product ownership, renewal requirements, three-year commitment status and period, upgrade percentages, retention rates, and discount usage caps.
 
 ### Discovery does not guarantee eligibility
 
-The qualification criteria returned in the discovery response do not guarantee promotion eligibility. Eligibility is evaluated during order placement. Qualification failures will continue to be surfaced with the existing error codes such as 2141.
+The qualification criteria returned in the discovery response do not guarantee promotion eligibility. Eligibility is evaluated during order placement. Qualification failures continue to use existing error codes such as `2141`; this enrichment adds no new `2141` reason codes.
 
 See [Evaluate qualification criteria](./apis.md#evaluate-qualification-criteria) for the response fields, evaluation rules, customer-data reconciliation, and examples.
 
@@ -110,18 +110,15 @@ See [Evaluate qualification criteria](./apis.md#evaluate-qualification-criteria)
 
 ### 3-year commitment (3YC) eligibility
 
-Flexible discounts may require the customer to meet 3-year commitment (3YC) criteria.
+Flexible discounts may require customers to meet specific three-year commitment (3YC) eligibility criteria.
 
-- Customer must either be entering a 3YC commitment (new to 3YC) or be compliant with an active 3YC commitment (existing 3YC)  
-- Certain discounts require the MCQ to be greater than or equal to a configured discount MCQ threshold
-- When applicable, the qualifying order quantity + existing quantity must meet or exceed the committed minimum commit quantity (MCQ)
-- Eligibility may be scoped to:  
-  - First commitment year (from start date to first anniversary)  
-  - Current commitment year (annual eligibility window resets on first use)  
-  - Full commitment term (through the commitment end date)  
-- Some discounts apply only to non-3YC customers and exclude customers entering or maintaining a 3YC commitment  
+**Eligibility conditions**
 
-
+- The customer must either be entering a new 3YC commitment or be compliant with an existing, active 3YC commitment.
+- Certain discounts require the minimum commit quantity (MCQ) to meet or exceed a configured discount MCQ threshold.
+- When applicable, the sum of the qualifying order quantity and existing quantity must meet or exceed the committed MCQ.
+- Some discounts are available only to non-3YC customers and exclude customers entering or maintaining a 3YC commitment.
+- The diiscount eligibility handling for 3YC ensures that the discounts are evaluated against the applicable commitment periods and customer eligibility conditions.
 **New to 3YC**
 
 - Customer must enter into a 3YC commitment on the qualifying order.
@@ -135,7 +132,7 @@ Flexible discounts may require the customer to meet 3-year commitment (3YC) crit
 
 - Customer must be compliant with an active 3YC commitment  
 - Eligible based on configured scope:  
-  - Current commitment year (resets annually on first use)  
+  - Current commitment year, assessed using the customer anniversary and intended order date
   - Remaining commitment term  
 - Reusable within the defined eligibility window, if configured  
 

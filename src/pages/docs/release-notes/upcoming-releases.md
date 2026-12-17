@@ -12,12 +12,11 @@ The Flexible Discounts API qualification enrichment provides additional criteria
 
 - Discount-wide `orderTypes` and `retainContractQuantityAtRenewal` fields describe applicable order types and renewal quantity requirements.
 - Optional `requirementSets` describe alternative groups of customer, subscription, order, and partner conditions.
-- Partner-visible conditions cover customer status, product ownership, renewal windows, three-year commitment enrollee status, minimum quantities, upgrade percentages, retention rates, and discount usage caps.
-- The same qualification structure is available for general Flexible Discounts discovery, customer-context discovery, on-demand discounts, Deal Rewards, and the partner Sandbox.
+- Partner-visible conditions cover customer status, product ownership, renewal windows, three-year commitment enrollee status, commitment periods, minimum quantities, upgrade percentages, retention rates, and discount usage caps.
 
 **Why it matters**
 
-Partners can use the returned qualification criteria during discount discovery and compare them with customer subscription and to determine the criteria for which a customer can qualify for a discount. However, discovery does not guarantee eligibility. Some applicable conditions may not be returned, and Adobe's qualification at the time of order submission remains authoritative.
+Partners can compare returned qualification criteria with customer subscription and commitment data to assess whether a discount is relevant before ordering. Discovery does not guarantee eligibility. Some applicable conditions may not be returned, there is no completeness flag, and Adobe's qualification at order submission remains authoritative.
 
 **Partner actions**
 
